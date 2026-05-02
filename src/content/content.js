@@ -9,7 +9,7 @@
     }
   }
 
-  debug('AI Anonymizer (v3.0) Active');
+  debug('AI Anonymizer (v3.1) Active');
 
   const ADAPTERS = {
     'chatgpt.com': {
@@ -23,7 +23,9 @@
   let anonymizationEnabled = true;
 
   function injectStyles() {
-    if (document.getElementById('presidio-styles')) return;
+    const target = document.head || document.documentElement;
+    if (!target || document.getElementById('presidio-styles')) return;
+    
     const style = document.createElement('style');
     style.id = 'presidio-styles';
     style.textContent = `
@@ -37,7 +39,8 @@
         white-space: pre-wrap !important;
       }
     `;
-    (document.head || document.documentElement).appendChild(style);
+    target.appendChild(style);
+    debug('Styles injected');
   }
 
   function detectSite() {
@@ -118,7 +121,6 @@
     }
   }
 
-  // Improved surgical replacement
   function walkAndReplace(node) {
     if (node.nodeType === Node.TEXT_NODE) {
       const tokenRegex = /\[[A-Z_]+_\d+\]/g;
@@ -129,7 +131,6 @@
 
         chrome.runtime.sendMessage({ type: 'DEANONYMIZE_HTML', text: text }, (response) => {
           if (response && response.html && response.html !== text) {
-            // Instead of innerHTML, let's parse the response more carefully
             const temp = document.createElement('div');
             temp.innerHTML = response.html;
             
@@ -137,7 +138,6 @@
             Array.from(temp.childNodes).forEach(child => {
               if (child.nodeType === Node.ELEMENT_NODE && child.tagName === 'SPAN') {
                 child.className = 'presidio-restored';
-                // Remove any accidental whitespace or line breaks inside the span
                 child.textContent = child.textContent.trim();
               }
               fragment.appendChild(child.cloneNode(true));
@@ -153,7 +153,6 @@
       }
     } else if (node.nodeType === Node.ELEMENT_NODE) {
       if (node.classList.contains('presidio-restored')) return;
-      // Also avoid scripts, styles, etc.
       if (['SCRIPT', 'STYLE', 'SVG'].includes(node.tagName)) return;
       
       const children = Array.from(node.childNodes);
@@ -204,6 +203,7 @@
   }
 
   function initListeners() {
+    // Capture Phase
     window.addEventListener('keydown', (e) => {
       if (!anonymizationEnabled || !currentAdapter) return;
       if (e.key === 'Enter' && !e.shiftKey) {
@@ -231,7 +231,7 @@
     if (targetNode) {
       observer.observe(targetNode, { childList: true, subtree: true, characterData: true });
     }
-    debug('Interception listeners active (v3.0)');
+    debug('Interception listeners active (v3.1)');
   }
 
   if (detectSite()) {
