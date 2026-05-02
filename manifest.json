@@ -24,8 +24,10 @@
       "matches": [
         "https://*.chatgpt.com/*",
         "https://chatgpt.com/*",
+        "https://copilot.microsoft.com/*",
         "https://gemini.google.com/*",
         "https://grok.com/*",
+        "https://claude.ai/*",
         "https://mistral.ai/*"
       ],
       "js": ["src/content/content.js"],
