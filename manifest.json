@@ -8,48 +8,78 @@
     "activeTab"
   ],
   "host_permissions": [
-    "http://192.168.133.1/*",
     "http://localhost/*",
     "http://*/*",
     "https://*/*"
   ],
   "content_security_policy": {
-    "extension_pages": "script-src 'self'; object-src 'self'; connect-src http://192.168.133.1:* http://localhost:*;"
+    "extension_pages": "script-src 'self'; object-src 'self'; connect-src http://localhost:*;"
   },
   "background": {
     "service_worker": "src/background/background.js"
   },
   "content_scripts": [
     {
-      "matches": ["https://*.chatgpt.com/*", "https://chatgpt.com/*"],
-      "js": ["src/content/adapters/chatgpt.js", "src/content/core.js"],
+      "matches": [
+        "https://*.chatgpt.com/*",
+        "https://chatgpt.com/*"
+      ],
+      "js": [
+        "src/content/adapters/chatgpt.js",
+        "src/content/core.js"
+      ],
       "run_at": "document_start"
     },
     {
-      "matches": ["https://copilot.microsoft.com/*"],
-      "js": ["src/content/adapters/copilot.js", "src/content/core.js"],
+      "matches": [
+        "https://copilot.microsoft.com/*"
+      ],
+      "js": [
+        "src/content/adapters/copilot.js",
+        "src/content/core.js"
+      ],
       "run_at": "document_start"
     },
     {
-      "matches": ["https://gemini.google.com/*"],
-      "js": ["src/content/adapters/gemini.js", "src/content/core.js"],
+      "matches": [
+        "https://gemini.google.com/*"
+      ],
+      "js": [
+        "src/content/adapters/gemini.js",
+        "src/content/core.js"
+      ],
       "run_at": "document_start"
     },
     {
-      "matches": ["https://grok.com/*"],
-      "js": ["src/content/adapters/grok.js", "src/content/core.js"],
+      "matches": [
+        "https://grok.com/*"
+      ],
+      "js": [
+        "src/content/adapters/grok.js",
+        "src/content/core.js"
+      ],
       "run_at": "document_start"
     },
     {
-      "matches": ["https://claude.ai/*"],
-      "js": ["src/content/adapters/claude.js", "src/content/core.js"],
+      "matches": [
+        "https://claude.ai/*"
+      ],
+      "js": [
+        "src/content/adapters/claude.js",
+        "src/content/core.js"
+      ],
       "run_at": "document_start"
     }
   ],
   "web_accessible_resources": [
     {
-      "resources": ["src/inject/inject.js"],
-      "matches": ["https://*.chatgpt.com/*", "https://chatgpt.com/*"]
+      "resources": [
+        "src/inject/inject.js"
+      ],
+      "matches": [
+        "https://*.chatgpt.com/*",
+        "https://chatgpt.com/*"
+      ]
     }
   ],
   "action": {

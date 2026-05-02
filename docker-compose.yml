@@ -1,0 +1,16 @@
+version: '3.8'
+
+services:
+  # Your custom Analyzer with PT, EN, ES, IT, FR, DE, NL
+  analyzer:
+    build: .
+    ports:
+      - "5002:3000"
+    restart: always
+
+  # The default Anonymizer (no language customization needed)
+  anonymizer:
+    image: mcr.microsoft.com/presidio-anonymizer:latest
+    ports:
+      - "5001:3000"
+    restart: always
