@@ -23,9 +23,14 @@
   let anonymizationEnabled = true;
 
   function injectStyles() {
-    const target = document.head || document.documentElement;
-    if (!target || document.getElementById('presidio-styles')) return;
+    if (document.getElementById('presidio-styles')) return;
     
+    // Safety: Wait until document head or body exists
+    if (!document.head && !document.documentElement) {
+        setTimeout(injectStyles, 50);
+        return;
+    }
+
     const style = document.createElement('style');
     style.id = 'presidio-styles';
     style.textContent = `
@@ -39,7 +44,7 @@
         white-space: pre-wrap !important;
       }
     `;
-    target.appendChild(style);
+    (document.head || document.documentElement).appendChild(style);
     debug('Styles injected');
   }
 
