@@ -4,10 +4,12 @@
   function debug(msg) {
     console.log('Presidio Shield: ' + msg);
     debugLogs.push(new Date().toISOString() + ': ' + msg);
-    document.documentElement.setAttribute('data-presidio-debug', JSON.stringify(debugLogs));
+    if (document.documentElement) {
+      document.documentElement.setAttribute('data-presidio-debug', JSON.stringify(debugLogs));
+    }
   }
 
-  debug('AI Anonymizer (v2.9) Active');
+  debug('AI Anonymizer (v3.0) Active');
 
   const ADAPTERS = {
     'chatgpt.com': {
@@ -20,18 +22,23 @@
   let currentAdapter = null;
   let anonymizationEnabled = true;
 
-  const style = document.createElement('style');
-  style.textContent = `
-    .presidio-restored {
-      color: red !important;
-      font-weight: bold !important;
-      border-bottom: 1px dashed red !important;
-      display: inline !important;
-      margin: 0 !important;
-      padding: 0 !important;
-    }
-  `;
-  document.head.appendChild(style);
+  function injectStyles() {
+    if (document.getElementById('presidio-styles')) return;
+    const style = document.createElement('style');
+    style.id = 'presidio-styles';
+    style.textContent = `
+      .presidio-restored {
+        color: red !important;
+        font-weight: bold !important;
+        border-bottom: 1px dashed red !important;
+        display: inline !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        white-space: pre-wrap !important;
+      }
+    `;
+    (document.head || document.documentElement).appendChild(style);
+  }
 
   function detectSite() {
     const host = window.location.hostname;
@@ -64,7 +71,6 @@
 
     debug('Intercepting submission for anonymization...');
     
-    // Hard block the original event
     e.preventDefault();
     e.stopPropagation();
     e.stopImmediatePropagation();
@@ -87,14 +93,12 @@
       
       updateInput(element, anonymizedText);
 
-      // Trigger the real submission
       setTimeout(() => {
         const submitBtn = document.querySelector(currentAdapter.submitSelector);
         if (submitBtn) {
           debug('Triggering send button');
           submitBtn.click();
         } else {
-          // Fallback to Enter key if button not found
           const enterEvent = new KeyboardEvent('keydown', {
             key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true
           });
@@ -114,24 +118,31 @@
     }
   }
 
+  // Improved surgical replacement
   function walkAndReplace(node) {
     if (node.nodeType === Node.TEXT_NODE) {
       const tokenRegex = /\[[A-Z_]+_\d+\]/g;
       const text = node.nodeValue;
       if (tokenRegex.test(text)) {
-        // Prevent re-processing the same text node
         if (node._presidio_locked) return;
         node._presidio_locked = true;
 
         chrome.runtime.sendMessage({ type: 'DEANONYMIZE_HTML', text: text }, (response) => {
           if (response && response.html && response.html !== text) {
+            // Instead of innerHTML, let's parse the response more carefully
             const temp = document.createElement('div');
             temp.innerHTML = response.html;
-            temp.querySelectorAll('span').forEach(s => s.className = 'presidio-restored');
-
-            const fragment = document.createDocumentFragment();
-            while (temp.firstChild) fragment.appendChild(temp.firstChild);
             
+            const fragment = document.createDocumentFragment();
+            Array.from(temp.childNodes).forEach(child => {
+              if (child.nodeType === Node.ELEMENT_NODE && child.tagName === 'SPAN') {
+                child.className = 'presidio-restored';
+                // Remove any accidental whitespace or line breaks inside the span
+                child.textContent = child.textContent.trim();
+              }
+              fragment.appendChild(child.cloneNode(true));
+            });
+
             if (node.parentNode) {
               node.parentNode.replaceChild(fragment, node);
             }
@@ -140,7 +151,11 @@
           }
         });
       }
-    } else if (node.nodeType === Node.ELEMENT_NODE && !node.classList.contains('presidio-restored')) {
+    } else if (node.nodeType === Node.ELEMENT_NODE) {
+      if (node.classList.contains('presidio-restored')) return;
+      // Also avoid scripts, styles, etc.
+      if (['SCRIPT', 'STYLE', 'SVG'].includes(node.tagName)) return;
+      
       const children = Array.from(node.childNodes);
       for (const child of children) walkAndReplace(child);
     }
@@ -164,7 +179,6 @@
 
     container.onclick = (e) => {
       e.preventDefault();
-      e.stopPropagation();
       anonymizationEnabled = !anonymizationEnabled;
       label.innerText = anonymizationEnabled ? '🛡️ Shield: ON' : '🛡️ Shield: OFF';
       label.style.color = anonymizationEnabled ? '#10a37f' : '#666';
@@ -190,7 +204,6 @@
   }
 
   function initListeners() {
-    // USE CAPTURE PHASE (true) to intercept before ChatGPT scripts
     window.addEventListener('keydown', (e) => {
       if (!anonymizationEnabled || !currentAdapter) return;
       if (e.key === 'Enter' && !e.shiftKey) {
@@ -209,13 +222,16 @@
     }, true);
 
     const observer = new MutationObserver(() => {
+      injectStyles();
       injectToggle();
       document.querySelectorAll(currentAdapter.messageSelector).forEach(walkAndReplace);
     });
     
     const targetNode = document.body || document.documentElement;
-    observer.observe(targetNode, { childList: true, subtree: true, characterData: true });
-    debug('Interception listeners active (Capture Phase)');
+    if (targetNode) {
+      observer.observe(targetNode, { childList: true, subtree: true, characterData: true });
+    }
+    debug('Interception listeners active (v3.0)');
   }
 
   if (detectSite()) {
