@@ -21,16 +21,28 @@
   },
   "content_scripts": [
     {
-      "matches": [
-        "https://*.chatgpt.com/*",
-        "https://chatgpt.com/*",
-        "https://copilot.microsoft.com/*",
-        "https://gemini.google.com/*",
-        "https://grok.com/*",
-        "https://claude.ai/*",
-        "https://mistral.ai/*"
-      ],
-      "js": ["src/content/content.js"],
+      "matches": ["https://*.chatgpt.com/*", "https://chatgpt.com/*"],
+      "js": ["src/content/adapters/chatgpt.js", "src/content/core.js"],
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["https://copilot.microsoft.com/*"],
+      "js": ["src/content/adapters/copilot.js", "src/content/core.js"],
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["https://gemini.google.com/*"],
+      "js": ["src/content/adapters/gemini.js", "src/content/core.js"],
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["https://grok.com/*"],
+      "js": ["src/content/adapters/grok.js", "src/content/core.js"],
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["https://claude.ai/*"],
+      "js": ["src/content/adapters/claude.js", "src/content/core.js"],
       "run_at": "document_start"
     }
   ],

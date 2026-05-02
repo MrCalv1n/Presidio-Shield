@@ -3,14 +3,14 @@
 function save_options() {
   const analyzerUrl = document.getElementById('analyzerUrl').value;
   const anonymizerUrl = document.getElementById('anonymizerUrl').value;
-  
+
   chrome.storage.local.set({
     analyzerUrl: analyzerUrl,
     anonymizerUrl: anonymizerUrl
-  }, function() {
+  }, function () {
     const status = document.getElementById('status');
     status.style.display = 'block';
-    setTimeout(function() {
+    setTimeout(function () {
       status.style.display = 'none';
     }, 1000);
   });
@@ -18,9 +18,9 @@ function save_options() {
 
 function restore_options() {
   chrome.storage.local.get({
-    analyzerUrl: 'http://192.168.133.1:5002/analyze',
-    anonymizerUrl: 'http://192.168.133.1:5001/anonymize'
-  }, function(items) {
+    analyzerUrl: 'http://localhost:5002/analyze',
+    anonymizerUrl: 'http://localhost:5001/anonymize'
+  }, function (items) {
     document.getElementById('analyzerUrl').value = items.analyzerUrl;
     document.getElementById('anonymizerUrl').value = items.anonymizerUrl;
   });

@@ -14,35 +14,11 @@
 
   debug('AI Anonymizer (v4.0) Active');
 
-  const ADAPTERS = {
-    'chatgpt.com': {
-      inputSelector: '#prompt-textarea',
-      messageSelector: '[data-message-author-role="assistant"] .markdown, [data-message-author-role="assistant"] p, [data-message-author-role="assistant"] li',
-      submitSelector: 'button[data-testid="send-button"], #composer-submit-button'
-    },
-    'gemini.google.com': {
-      inputSelector: 'div.ql-editor[role="textbox"]',
-      messageSelector: 'message-content',
-      submitSelector: 'button.send-button'
-    },
-    'copilot.microsoft.com': {
-      inputSelector: '#userInput',
-      messageSelector: '[data-content="ai-message"] p, [data-content="ai-message"] li, [data-testid="ai-message"] .break-words',
-      submitSelector: 'button[aria-label*="Enviar"], button[aria-label*="Submit"], button[title*="Submit"], [data-testid="send-button"]'
-    },
-    'grok.com': {
-      inputSelector: 'div.ProseMirror[contenteditable="true"]',
-      messageSelector: '[data-testid="assistant-message"], .message-bubble',
-      submitSelector: 'button[aria-label*="Enviar"], button[aria-label*="Send"], button[aria-label*="Grok"]'
-    },
-    'claude.ai': {
-      inputSelector: 'div.ProseMirror[contenteditable="true"]',
-      messageSelector: '.font-claude-response, [data-testid="user-message"], .font-user-message',
-      submitSelector: 'button[aria-label*="Send message"], button[aria-label*="Enviar mensagem"]'
-    }
-  };
-
-  let currentAdapter = null;
+  const currentAdapter = window.PresidioAdapter;
+  if (!currentAdapter) {
+    debug('No adapter defined for this site. Aborting.');
+    return;
+  }
   let anonymizationEnabled = true;
 
   // ─── Styles ───────────────────────────────────────────────────────────────
@@ -71,18 +47,7 @@
     debug('Styles injected');
   }
 
-  // ─── Site detection ───────────────────────────────────────────────────────
 
-  function detectSite() {
-    const host = window.location.hostname;
-    for (const [key, adapter] of Object.entries(ADAPTERS)) {
-      if (host.includes(key)) {
-        currentAdapter = adapter;
-        return true;
-      }
-    }
-    return false;
-  }
 
   // ─── Input updater (React-safe) ───────────────────────────────────────────
 
@@ -359,9 +324,7 @@
 
   // ─── Bootstrap ────────────────────────────────────────────────────────────
 
-  if (detectSite()) {
-    injectStyles();
-    initListeners();
-    debug('Extension initialised for: ' + window.location.hostname);
-  }
+  injectStyles();
+  initListeners();
+  debug('Extension initialised for: ' + window.location.hostname + ' via adapter: ' + currentAdapter.id);
 })();
