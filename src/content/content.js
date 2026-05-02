@@ -227,7 +227,6 @@
     }, true);
 
     const observer = new MutationObserver(() => {
-      injectStyles();
       injectToggle();
       document.querySelectorAll(currentAdapter.messageSelector).forEach(walkAndReplace);
     });
@@ -240,6 +239,7 @@
   }
 
   if (detectSite()) {
+    injectStyles();
     initListeners();
   }
 })();
