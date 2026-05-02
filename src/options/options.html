@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Presidio Anonymizer Options</title>
+  <style>
+    body { font-family: sans-serif; padding: 20px; max-width: 600px; margin: auto; }
+    .field { margin-bottom: 15px; }
+    label { display: block; margin-bottom: 5px; font-weight: bold; }
+    input { width: 100%; padding: 8px; box-sizing: border-box; }
+    button { padding: 10px 20px; background-color: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer; }
+    button:hover { background-color: #0056b3; }
+    .status { margin-top: 10px; color: green; display: none; }
+  </style>
+</head>
+<body>
+  <h1>Presidio Settings</h1>
+  <div class="field">
+    <label for="analyzerUrl">Analyzer URL</label>
+    <input type="text" id="analyzerUrl" placeholder="http://localhost:5001/analyze">
+    <button id="testAnalyzer" style="margin-top: 5px; background-color: #6c757d;">Test Analyzer</button>
+    <div id="analyzerStatus" style="font-size: 0.8em; margin-top: 2px;"></div>
+  </div>
+  <div class="field">
+    <label for="anonymizerUrl">Anonymizer URL</label>
+    <input type="text" id="anonymizerUrl" placeholder="http://localhost:5002/anonymize">
+    <button id="testAnonymizer" style="margin-top: 5px; background-color: #6c757d;">Test Anonymizer</button>
+    <div id="anonymizerStatus" style="font-size: 0.8em; margin-top: 2px;"></div>
+  </div>
+  <button id="save">Save Settings</button>
+  <div id="status" class="status">Settings saved!</div>
+
+  <script src="options.js"></script>
+</body>
+</html>

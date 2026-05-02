@@ -1,0 +1,45 @@
+{
+  "manifest_version": 3,
+  "name": "Presidio Shield: AI Anonymizer",
+  "version": "2.0",
+  "description": "Protects your privacy by anonymizing sensitive data in AI chats.",
+  "permissions": [
+    "storage",
+    "activeTab"
+  ],
+  "host_permissions": [
+    "http://192.168.133.1/*",
+    "http://localhost/*",
+    "http://*/*",
+    "https://*/*"
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'; connect-src http://192.168.133.1:* http://localhost:*;"
+  },
+  "background": {
+    "service_worker": "src/background/background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://*.chatgpt.com/*",
+        "https://chatgpt.com/*",
+        "https://gemini.google.com/*",
+        "https://grok.com/*",
+        "https://mistral.ai/*"
+      ],
+      "js": ["src/content/content.js"],
+      "run_at": "document_start"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["src/inject/inject.js"],
+      "matches": ["https://*.chatgpt.com/*", "https://chatgpt.com/*"]
+    }
+  ],
+  "action": {
+    "default_popup": "src/popup/popup.html"
+  },
+  "options_page": "src/options/options.html"
+}
