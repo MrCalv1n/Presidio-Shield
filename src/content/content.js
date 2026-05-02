@@ -14,7 +14,8 @@
   const ADAPTERS = {
     'chatgpt.com': {
       inputSelector: '#prompt-textarea',
-      messageSelector: '[data-message-author-role], article, .markdown',
+      // Broadened selector to catch messages more reliably
+      messageSelector: '[data-message-author-role], div.group, article, .markdown',
       submitSelector: 'button[data-testid="send-button"], #composer-submit-button'
     }
   };
@@ -123,9 +124,6 @@
       debug('Anonymization failed: ' + err.message);
       delete element.dataset.processing;
       setToggleStatus('🛡️ ERROR!', '#ef4444');
-    }
-  }
-
   function walkAndReplace(node) {
     if (node.nodeType === Node.TEXT_NODE) {
       const tokenRegex = /\[[A-Z_]+_\d+\]/g;
@@ -133,20 +131,24 @@
       if (tokenRegex.test(text)) {
         if (node._presidio_locked) return;
         node._presidio_locked = true;
+        
+        debug("Token detected in text node");
 
-        chrome.runtime.sendMessage({ type: 'DEANONYMIZE_HTML', text: text }, (response) => {
+        chrome.runtime.sendMessage({ type: "DEANONYMIZE_HTML", text: text }, (response) => {
           if (response && response.html && response.html !== text) {
-            const temp = document.createElement('div');
+            debug("Restoring data...");
+            const temp = document.createElement("div");
             temp.innerHTML = response.html;
             
             const fragment = document.createDocumentFragment();
-            Array.from(temp.childNodes).forEach(child => {
-              if (child.nodeType === Node.ELEMENT_NODE && child.tagName === 'SPAN') {
-                child.className = 'presidio-restored';
+            while (temp.firstChild) {
+              const child = temp.firstChild;
+              if (child.nodeType === Node.ELEMENT_NODE && child.tagName === "SPAN") {
+                child.className = "presidio-restored";
                 child.textContent = child.textContent.trim();
               }
-              fragment.appendChild(child.cloneNode(true));
-            });
+              fragment.appendChild(child);
+            }
 
             if (node.parentNode) {
               node.parentNode.replaceChild(fragment, node);
@@ -154,6 +156,16 @@
           } else {
             delete node._presidio_locked;
           }
+        });
+      }
+    } else if (node.nodeType === Node.ELEMENT_NODE) {
+      if (node.classList.contains("presidio-restored")) return;
+      if (["SCRIPT", "STYLE", "SVG", "PRE", "CODE"].includes(node.tagName)) return;
+      
+      const children = Array.from(node.childNodes);
+      for (const child of children) walkAndReplace(child);
+    }
+  }
         });
       }
     } else if (node.nodeType === Node.ELEMENT_NODE) {
