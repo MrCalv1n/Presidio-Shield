@@ -21,6 +21,23 @@
   }
   let anonymizationEnabled = true;
 
+  // ─── Trusted Types Policy ───────────────────────────────────────────────────
+  let presidioPolicy = null;
+  if (window.trustedTypes && window.trustedTypes.createPolicy) {
+    try {
+      presidioPolicy = window.trustedTypes.createPolicy('presidioShieldPolicy', {
+        createHTML: (string) => string
+      });
+      debug('Trusted Types policy created');
+    } catch (e) {
+      debug('TrustedTypes policy creation failed or already exists: ' + e);
+    }
+  }
+
+  function getTrustedHTML(htmlString) {
+    return presidioPolicy ? presidioPolicy.createHTML(htmlString) : htmlString;
+  }
+
   // ─── Styles ───────────────────────────────────────────────────────────────
 
   function injectStyles() {
@@ -68,14 +85,22 @@
         element.value = text;
       }
     } else {
-      // For contenteditable div (ChatGPT):
-      // document.execCommand('selectAll') selects all text inside the focused
-      // contenteditable reliably in Chrome – better than manual range creation.
+      // For contenteditable div (ChatGPT, Gemini):
       document.execCommand('selectAll', false, null);
-      const inserted = document.execCommand('insertText', false, text);
+      let inserted = false;
+      try {
+        inserted = document.execCommand('insertText', false, text);
+      } catch (e) {
+        debug('execCommand insertText failed: ' + e);
+      }
+      
       if (!inserted) {
         // Last-resort fallback
-        element.innerText = text;
+        if (currentAdapter && currentAdapter.id === 'gemini') {
+          element.innerHTML = getTrustedHTML('<p>' + text + '</p>');
+        } else {
+          element.innerText = text;
+        }
       }
     }
 
@@ -185,7 +210,7 @@
           ) {
             debug('Restoring data in DOM...');
             const temp = document.createElement('div');
-            temp.innerHTML = response.html;
+            temp.innerHTML = getTrustedHTML(response.html);
 
             const fragment = document.createDocumentFragment();
             while (temp.firstChild) {
